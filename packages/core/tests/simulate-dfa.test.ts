@@ -3,13 +3,8 @@
 
 import { describe, expect, it } from "vitest";
 import type { DFA } from "../src/models/dfa";
-import {
-  runDfa,
-  simulateDfa,
-  tokenize,
-  HaltReason,
-  StepType,
-} from "../src/simulate/dfa";
+import { runDfa, simulateDfa, HaltReason, StepType } from "../src/simulate/dfa";
+import { tokenizeChars } from "../src/simulate/tokenize";
 
 // accepts words with an even number of 0s
 const evenZeros: DFA = {
@@ -35,41 +30,21 @@ const evenZeros: DFA = {
   ]),
 };
 
-describe("tokenize", () => {
-  it("splits into symbols", () => {
-    expect(tokenize("0110")).toEqual(["0", "1", "1", "0"]);
-    expect(tokenize("")).toEqual([]);
-  });
-  it("keeps non-BMP characters whole", () => {
-    expect(tokenize("a😀b")).toEqual(["a", "😀", "b"]);
-  });
-});
-
 describe("runDfa", () => {
-  /* it.each([
+  it.each([
     ["", true],
     ["1", true],
     ["0", false],
     ["0110", true],
     ["010", true],
   ])("input %j -> %s", (w, expected) => {
-    expect(runDfa(evenZeros, tokenize(w))).toBe(expected);
-  }); */
-  it.each([
-    [[], true],
-    [["1"], true],
-    [["0"], false],
-    [["0", "1", "1", "0"], true],
-    [["0", "1", "0"], true],
-  ])("input %j -> %s", (input, expected) => {
-    expect(runDfa(evenZeros, input)).toBe(expected);
+    expect(runDfa(evenZeros, tokenizeChars(w))).toBe(expected);
   });
 });
 
 describe("simulateDfa", () => {
   it("yields start, one move per symbol, then halt", () => {
-    //const steps = [...simulateDfa(evenZeros, tokenize("01"))];
-    const steps = [...simulateDfa(evenZeros, ["0", "1"])];
+    const steps = [...simulateDfa(evenZeros, tokenizeChars("01"))];
     expect(steps).toEqual([
       { type: StepType.START, state: "e", index: 0 },
       { type: StepType.MOVE, from: "e", to: "o", symbol: "0", index: 0 },
@@ -85,7 +60,7 @@ describe("simulateDfa", () => {
   });
 
   it("empty input: start then halt in the start state", () => {
-    const steps = [...simulateDfa(evenZeros, [])];
+    const steps = [...simulateDfa(evenZeros, tokenizeChars(""))];
     expect(steps).toEqual([
       { type: StepType.START, state: "e", index: 0 },
       {
@@ -99,8 +74,7 @@ describe("simulateDfa", () => {
   });
 
   it("is lazy: nothing runs until you pull a step", () => {
-    //const it = simulateDfa(evenZeros, tokenize("0"));
-    const it = simulateDfa(evenZeros, ["0"]);
+    const it = simulateDfa(evenZeros, tokenizeChars("0"));
     expect(it.next().value).toMatchObject({ type: StepType.START });
     expect(it.next().value).toMatchObject({ type: StepType.MOVE });
     expect(it.next().value).toMatchObject({ type: StepType.HALT });
@@ -109,6 +83,17 @@ describe("simulateDfa", () => {
 
   it("rejects a symbol outside the alphabet, at the right index", () => {
     const last = [...simulateDfa(evenZeros, ["0", "2", "0"])].at(-1);
+    expect(last).toEqual({
+      type: StepType.HALT,
+      state: "o",
+      index: 1,
+      accepted: false,
+      reason: HaltReason.INVALID_SYMBOL,
+    });
+  });
+
+  it("rejects typed text containing a symbol outside the alphabet", () => {
+    const last = [...simulateDfa(evenZeros, tokenizeChars("0x1"))].at(-1);
     expect(last).toEqual({
       type: StepType.HALT,
       state: "o",

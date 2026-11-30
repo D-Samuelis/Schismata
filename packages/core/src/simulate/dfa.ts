@@ -1,20 +1,20 @@
 // packages/core/src/simulate/dfa.ts
 
-import { DFA } from "../models/dfa";
+import type { DFA } from "../models/dfa";
 
 // Data model for the halting reson
 export enum HaltReason {
-  ACCEPTED,
-  NON_ACCEPTING,
-  NO_TRANSITION,
-  INVALID_SYMBOL,
+  ACCEPTED = "accepted",
+  NON_ACCEPTING = "non-accepting",
+  NO_TRANSITION = "no-transition",
+  INVALID_SYMBOL = "invalid-symbol",
 }
 
 // Data model for the move type
 export enum StepType {
-  START,
-  MOVE,
-  HALT,
+  START = "start",
+  MOVE = "move",
+  HALT = "halt",
 }
 
 // Data model for a single DFA step
@@ -34,14 +34,6 @@ export type DfaStep =
       accepted: boolean;
       reason: HaltReason;
     };
-
-/**
- * Function splits the input into an array of symbols.
- * @param input
- */
-export function tokenize(input: string): string[] {
-  return [""];
-}
 
 /**
  *
