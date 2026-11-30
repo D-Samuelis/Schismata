@@ -2,3 +2,4 @@
 // Anything not exported from here is an internal implementation detail.
 
 export * from './models/dfa';
+export * from './simulate/dfa';
