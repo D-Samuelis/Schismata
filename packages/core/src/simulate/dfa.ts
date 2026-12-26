@@ -2,11 +2,13 @@
 
 import type { DFA } from "../models/dfa";
 import { HaltReason, StepType } from "./types";
+
 /**
  * One step of a DFA simulation. `index` is the position in the input:
  * the symbol being read for a move, or the position where the run stopped
  * for a halt.
- */export type DfaStep =
+ */
+export type DfaStep =
   | { type: StepType.START; state: string; index: 0 }
   | {
       type: StepType.MOVE;
@@ -24,9 +26,8 @@ import { HaltReason, StepType } from "./types";
     };
 
 /**
- * Simulates a DFA on the input, one step at a time.
- *
- * Yields a start step, then a move step per consumed symbol, and finally
+ * Simulates a DFA on the input, one step at a time. Yields a start step,
+ * then a move step per consumed symbol, and finally
  * exactly one halt step. The run halts early on a symbol outside the alphabet
  * or on a missing transition.
  *
@@ -41,7 +42,12 @@ export function* simulateDfa(
   const alphabet = new Set(dfa.alphabet);
   let current_state = dfa.start;
 
-  yield { type: StepType.START, state: current_state, index: 0 };
+  // Yield the start step
+  yield {
+    type: StepType.START,
+    state: current_state,
+    index: 0,
+  };
 
   for (let current_index = 0; current_index < input.length; current_index++) {
     const current_symbol = input[current_index];
@@ -58,8 +64,8 @@ export function* simulateDfa(
       return;
     }
 
-    const next_state = dfa.transitions.get(current_state)?.get(current_symbol);
     // Check if there are some transitions for the current symbol and the current state
+    const next_state = dfa.transitions.get(current_state)?.get(current_symbol);
     if (next_state === undefined) {
       yield {
         type: StepType.HALT,

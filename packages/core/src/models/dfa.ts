@@ -6,7 +6,7 @@
  * δ may be partial: a missing transition causes the input to be rejected.
  */
 export interface DFA {
-  
+
   /** Q: the states of the automaton. */
   states: string[];
   
