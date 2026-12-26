@@ -11,12 +11,19 @@
  * - Whitespace is not special: a space is a symbol like any other.
  * - Grapheme clusters are not kept together: a base letter plus a combining mark
  *   with no precomposed form becomes two symbols.
+ *
+ * @param input - The raw input text.
+ * @returns The symbols of the input, in order.
  */
 export function tokenizeChars(input: string): string[] {
   return Array.from(input.normalize("NFC"));
 }
 
-/** True if `symbol` is exactly one character (code point) after NFC normalization. */
+/**
+ * Checks if a string is a single character (code point) after NFC normalization.
+ * @param symbol - The candidate alphabet symbol.
+ * @returns `true` if the symbol is a single character, `false` otherwise.
+ */
 export function isSingleSymbol(symbol: string): boolean {
   return Array.from(symbol.normalize("NFC")).length === 1;
 }

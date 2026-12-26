@@ -1,23 +1,36 @@
 // packages/core/src/models/dfa.ts
 
 /**
- * Data model of a DFA, based on the 5-tuple M = (Q, Σ, δ, q_0, F)
+ * A deterministic finite automaton, the 5-tuple M = (Q, Σ, δ, q₀, F).
+ *
+ * δ may be partial: a missing transition causes the input to be rejected.
  */
 export interface DFA {
-  // An array of states of the automaton; Q in 5-tuple M
+  
+  /** Q: the states of the automaton. */
   states: string[];
-  // An array of valid transition symbols of the automaton; Σ in 5-tuple M
+  
+  /** Σ: the input alphabet. Each symbol is a single NFC-normalized character. */
   alphabet: string[];
-  // A map of transitions of the automaton, where each entry is <symbol from the alphabet, <from state, to state>>; δ in in 5-tuple M
+  
+  /** δ: the transition function, stored as from-state → (symbol → to-state). */
   transitions: Map<string, Map<string, string>>;
-  // Starting state of the automaton; q_0 in 5-tuple M
+  
+  /** q₀: the start state. */
   start: string;
-  // An array of accepting states of the automaton; F in 5-tuple M
+  
+  /** F: the accepting states. */
   accept: Set<string>;
 }
 
 /**
- * Checks for DFA malformation. If the model 
+ * Checks that a DFA is well formed: the start state and all accepting states
+ * belong to Q, and every transition uses known states and symbols from Σ.
+ *
+ * Completeness is not required; see {@link isComplete}.
+ *
+ * @param dfa - The automaton to validate.
+ * @returns A list of error messages, empty if no problems were found.
  */
 export function validateDfa(dfa: DFA): string[] {
   const errors: string[] = [];
@@ -46,7 +59,11 @@ export function validateDfa(dfa: DFA): string[] {
 }
 
 /**
- * Check if the DFA is complete, meaning there is a transition between each pair of states
+ * Checks whether δ is total, i.e. every state has a transition for every
+ * symbol of the alphabet. Transition targets are not validated.
+ *
+ * @param dfa - The automaton to check.
+ * @returns `true` if no (state, symbol) pair is missing a transition.
  */
 export function isComplete(dfa: DFA): boolean {
   return dfa.states.every((q) =>

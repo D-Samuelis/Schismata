@@ -1,24 +1,12 @@
 // packages/core/src/simulate/dfa.ts
 
 import type { DFA } from "../models/dfa";
-
-// Data model for the halting reson
-export enum HaltReason {
-  ACCEPTED = "accepted",
-  NON_ACCEPTING = "non-accepting",
-  NO_TRANSITION = "no-transition",
-  INVALID_SYMBOL = "invalid-symbol",
-}
-
-// Data model for the move type
-export enum StepType {
-  START = "start",
-  MOVE = "move",
-  HALT = "halt",
-}
-
-// Data model for a single DFA step
-export type DfaStep =
+import { HaltReason, StepType } from "./types";
+/**
+ * One step of a DFA simulation. `index` is the position in the input:
+ * the symbol being read for a move, or the position where the run stopped
+ * for a halt.
+ */export type DfaStep =
   | { type: StepType.START; state: string; index: 0 }
   | {
       type: StepType.MOVE;
@@ -36,9 +24,15 @@ export type DfaStep =
     };
 
 /**
+ * Simulates a DFA on the input, one step at a time.
  *
- * @param dfa
- * @param input
+ * Yields a start step, then a move step per consumed symbol, and finally
+ * exactly one halt step. The run halts early on a symbol outside the alphabet
+ * or on a missing transition.
+ *
+ * @param dfa - A valid automaton (see `validateDfa`).
+ * @param input - The input word, already split into symbols.
+ * @returns A generator of simulation steps.
  */
 export function* simulateDfa(
   dfa: DFA,
@@ -100,9 +94,11 @@ export function* simulateDfa(
 }
 
 /**
+ * Runs a DFA on the input to completion.
  *
- * @param dfa
- * @param input
+ * @param dfa - A valid automaton (see `validateDfa`).
+ * @param input - The input word, already split into symbols.
+ * @returns `true` if the DFA accepts the input, otherwise `false`.
  */
 export function runDfa(dfa: DFA, input: readonly string[]): boolean {
   let last: DfaStep | undefined;
