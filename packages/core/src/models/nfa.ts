@@ -44,24 +44,33 @@ export function validateNfa(nfa: NFA): string[] {
   }
 
   for (const q of nfa.accept) {
-    if (!states.has(q)) errors.push(`Accepting state "${q}" is not a state of the automaton.`);
+    if (!states.has(q))
+      errors.push(`Accepting state "${q}" is not a state of the automaton.`);
   }
 
-  // Also rejects EPSILON in the alphabet, since "" is not a single symbol
+  // Rejects EPSILON in the alphabet, since "" is not a single symbol
   for (const a of nfa.alphabet) {
     if (!isSingleSymbol(a) || a !== a.normalize("NFC")) {
-      errors.push(`Alphabet symbol "${a}" must be a single NFC-normalized character.`);
+      errors.push(
+        `Alphabet symbol "${a}" must be a single NFC-normalized character.`,
+      );
     }
   }
 
   for (const [from, row] of nfa.transitions) {
-    if (!states.has(from)) errors.push(`Transition from unknown state "${from}".`);
+    if (!states.has(from))
+      errors.push(`Transition from unknown state "${from}".`);
     for (const [symbol, targets] of row) {
       if (symbol !== EPSILON && !alphabet.has(symbol)) {
-        errors.push(`Symbol "${symbol}" (from "${from}") is not in the alphabet.`);
+        errors.push(
+          `Symbol "${symbol}" (from "${from}") is not in the alphabet.`,
+        );
       }
       for (const to of targets) {
-        if (!states.has(to)) errors.push(`Transition from "${from}" on "${symbol}" targets unknown state "${to}".`);
+        if (!states.has(to))
+          errors.push(
+            `Transition from "${from}" on "${symbol}" targets unknown state "${to}".`,
+          );
       }
     }
   }

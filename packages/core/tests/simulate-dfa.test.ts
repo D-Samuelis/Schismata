@@ -3,8 +3,9 @@
 
 import { describe, expect, it } from "vitest";
 import type { DFA } from "../src/models/dfa";
-import { runDfa, simulateDfa, HaltReason, StepType } from "../src/simulate/dfa";
+import { runDfa, simulateDfa } from "../src/simulate/dfa";
 import { tokenizeChars } from "../src/simulate/tokenize";
+import { StepType, HaltReason } from "../src/simulate/types";
 
 // accepts words with an even number of 0s
 const evenZeros: DFA = {

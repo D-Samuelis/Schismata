@@ -2,14 +2,7 @@
 
 import { EPSILON, type NFA } from "../models/nfa";
 import { epsilonClosure } from "../algorithms/epsilon-closure";
-import { HaltReason, StepType } from "./types";
-
-/** A transition in an NFA simulation. */
-export interface Move {
-  from: string;
-  to: string;
-  symbol: string;
-}
+import { HaltReason, Move, StepType } from "./types";
 
 /**
  * One step of an NFA simulation. `index` is the position in the input:
@@ -145,7 +138,50 @@ export function* simulateNfa(
  * @returns `true` if the NFA accepts the input, `false` otherwise.
  */
 export function runNfa(nfa: NFA, input: readonly string[]): boolean {
-  let last: NfaStep | undefined;
-  for (const step of simulateNfa(nfa, input)) last = step;
-  return last?.type === StepType.HALT && last.accepted;
+  let current = epsilonClosure(nfa, [nfa.start]);
+
+  for (const symbol of input) {
+    const next = new Set<string>();
+    for (const q of current) {
+      for (const p of nfa.transitions.get(q)?.get(symbol) ?? []) next.add(p);
+    }
+    if (next.size === 0) return false;
+    current = epsilonClosure(nfa, next);
+  }
+
+  return [...current].some((q) => nfa.accept.has(q));
+}
+
+/**
+ * Finds the path of an NFA run on the input, if it exists.
+ * 
+ * @param nfa - A valid automaton (see `validateNfa`).
+ * @param input - The input word, already split into symbols.
+ * @returns The moves of an accepting run, or `null` if the input is rejected.
+ */
+export function findNfaPath(nfa: NFA, input: readonly string[]): Move[] | null {
+  type Node = { state: string; pos: number; parent?: Node; move?: Move };
+
+  const seen = Array.from({ length: input.length + 1 }, () => new Set<string>());
+  seen[0].add(nfa.start);
+  const queue: Node[] = [{ state: nfa.start, pos: 0 }];
+
+  for (const node of queue) {
+    if (node.pos === input.length && nfa.accept.has(node.state)) {
+      const path: Move[] = [];
+      for (let n = node; n.parent; n = n.parent) path.push(n.move!);
+      return path.reverse();
+    }
+
+    const symbols = node.pos < input.length ? [EPSILON, input[node.pos]] : [EPSILON];
+    for (const symbol of symbols) {
+      const pos = symbol === EPSILON ? node.pos : node.pos + 1;
+      for (const to of nfa.transitions.get(node.state)?.get(symbol) ?? []) {
+        if (seen[pos].has(to)) continue;
+        seen[pos].add(to);
+        queue.push({ state: to, pos, parent: node, move: { from: node.state, to, symbol } });
+      }
+    }
+  }
+  return null;
 }

@@ -1,24 +1,25 @@
 // packages/core/src/models/dfa.ts
 
+import { isSingleSymbol } from "../simulate/tokenize";
+
 /**
  * A deterministic finite automaton, the 5-tuple M = (Q, Σ, δ, q₀, F).
  *
  * δ may be partial: a missing transition causes the input to be rejected.
  */
 export interface DFA {
-
   /** Q: the states of the automaton. */
   states: string[];
-  
+
   /** Σ: the input alphabet. Each symbol is a single NFC-normalized character. */
   alphabet: string[];
-  
+
   /** δ: the transition function, stored as from-state → (symbol → to-state). */
   transitions: Map<string, Map<string, string>>;
-  
+
   /** q₀: the start state. */
   start: string;
-  
+
   /** F: the accepting states. */
   accept: Set<string>;
 }
@@ -44,15 +45,32 @@ export function validateDfa(dfa: DFA): string[] {
 
   // Check if accepting states belong to F of the automaton
   for (const q of dfa.accept) {
-    if (!states.has(q)) errors.push(`Accepting state "${q}" is not a state of the automaton.`);
+    if (!states.has(q))
+      errors.push(`Accepting state "${q}" is not a state of the automaton.`);
+  }
+
+  // Rejects EPSILON in the alphabet, since "" is not a single symbol
+  for (const a of dfa.alphabet) {
+    if (!isSingleSymbol(a) || a !== a.normalize("NFC")) {
+      errors.push(
+        `Alphabet symbol "${a}" must be a single NFC-normalized character.`,
+      );
+    }
   }
 
   // Check if all the transitions between states are valid
   for (const [from, row] of dfa.transitions) {
-    if (!states.has(from)) errors.push(`Transition from unknown state "${from}".`);
+    if (!states.has(from))
+      errors.push(`Transition from unknown state "${from}".`);
     for (const [symbol, to] of row) {
-      if (!alphabet.has(symbol)) errors.push(`Symbol "${symbol}" (from "${from}") is not in the alphabet.`);
-      if (!states.has(to)) errors.push(`Transition from "${from}" on "${symbol}" targets unknown state "${to}".`);
+      if (!alphabet.has(symbol))
+        errors.push(
+          `Symbol "${symbol}" (from "${from}") is not in the alphabet.`,
+        );
+      if (!states.has(to))
+        errors.push(
+          `Transition from "${from}" on "${symbol}" targets unknown state "${to}".`,
+        );
     }
   }
   return errors;

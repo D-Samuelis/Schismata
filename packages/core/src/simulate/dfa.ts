@@ -1,7 +1,7 @@
 // packages/core/src/simulate/dfa.ts
 
 import type { DFA } from "../models/dfa";
-import { HaltReason, StepType } from "./types";
+import { HaltReason, Move, StepType } from "./types";
 
 /**
  * One step of a DFA simulation. `index` is the position in the input:
@@ -107,7 +107,32 @@ export function* simulateDfa(
  * @returns `true` if the DFA accepts the input, otherwise `false`.
  */
 export function runDfa(dfa: DFA, input: readonly string[]): boolean {
-  let last: DfaStep | undefined;
-  for (const step of simulateDfa(dfa, input)) last = step;
-  return last?.type === StepType.HALT && last.accepted;
+  let state = dfa.start;
+
+  for (const symbol of input) {
+    const next = dfa.transitions.get(state)?.get(symbol);
+    if (next === undefined) return false;
+    state = next;
+  }
+
+  return dfa.accept.has(state);
+}
+
+/**
+ * Finds the path of a DFA run on the input, if it exists.
+ * 
+ * @param dfa - A valid automaton (see `validateDfa`).
+ * @param input - The input word, already split into symbols.
+ * @returns The moves of an accepting run, or `null` if the input is rejected.
+ * */
+export function findDfaPath(dfa: DFA, input: readonly string[]): Move[] | null {
+  const path: Move[] = [];
+  let state = dfa.start;
+  for (const symbol of input) {
+    const next = dfa.transitions.get(state)?.get(symbol);
+    if (next === undefined) return null;
+    path.push({ from: state, to: next, symbol });
+    state = next;
+  }
+  return dfa.accept.has(state) ? path : null;
 }
