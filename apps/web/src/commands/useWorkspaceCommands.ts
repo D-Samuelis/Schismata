@@ -4,12 +4,14 @@ import { useEffect, useRef } from "react";
 import { PANEL_TITLES } from "../config/workspaceLayout";
 import type { PanelId } from "../config/workspaceLayout";
 import type { AutomatonStore } from "../store/createAutomatonStore";
+import type { useSimulation } from "../simulation/useSimulation";
 import type { EditMode, ModeId } from "../types/automaton";
 import { useCommandStore, type Command } from "./commandStore";
 
 export interface WorkspaceCommandContext {
   modeId: ModeId;
   sim: AutomatonStore;
+  player: ReturnType<typeof useSimulation>;
   editMode: EditMode;
   setEditMode: (m: EditMode) => void;
   canUndo: boolean;
@@ -44,7 +46,9 @@ function downloadJson(filename: string, data: unknown) {
 }
 
 /**
- * Registers workspace commands in the global command store. Commands are looked up by id in the menu bar, toolbar, and keyboard shortcut handler.
+ * Registers workspace commands in the global command store. 
+ * Commands are looked up by id in the menu bar, toolbar, and keyboard shortcut handler.
+ * 
  * @param ctx The current workspace state and actions.
  */
 export function useWorkspaceCommands(ctx: WorkspaceCommandContext): void {
@@ -55,7 +59,7 @@ export function useWorkspaceCommands(ctx: WorkspaceCommandContext): void {
   const unregister = useCommandStore((s) => s.unregister);
 
   const { modeId, editMode, canUndo, canRedo, openPanels, regexOpen } = ctx;
-  const status = ctx.sim.status;
+  const status = ctx.player.status;
 
   useEffect(() => {
     const L = () => live.current;
@@ -145,7 +149,6 @@ export function useWorkspaceCommands(ctx: WorkspaceCommandContext): void {
       {
         id: "file.convertToDfa",
         label: "Convert NFA to DFA",
-        // Mirrors the disabled toolbar button until @schismata/core.
         enabled: false,
         run: () => {},
       },
@@ -189,27 +192,27 @@ export function useWorkspaceCommands(ctx: WorkspaceCommandContext): void {
         label: "Step",
         shortcut: "F10",
         enabled: status !== "running",
-        run: () => L().sim.step(),
+        run: () => L().player.step(),
       },
       {
         id: "run.play",
         label: "Play",
         shortcut: "F5",
         enabled: status !== "running",
-        run: () => L().sim.play(),
+        run: () => L().player.play(),
       },
       {
         id: "run.pause",
         label: "Pause",
         shortcut: "F6",
         enabled: status === "running",
-        run: () => L().sim.pause(),
+        run: () => L().player.pause(),
       },
       {
         id: "run.reset",
         label: "Reset",
         shortcut: "Shift+F5",
-        run: () => L().sim.reset(),
+        run: () => L().player.reset(),
       },
     ];
 

@@ -8,8 +8,12 @@ import {
   IconRefresh,
 } from "@tabler/icons-react";
 
+import type { Status } from "../../simulation/simulationStore";
+
 interface SimulationControlsProps {
-  status: "idle" | "running" | "paused" | "done";
+  status: Status;
+  accepted?: boolean;
+  errors: string[];
   input: string;
   onInputChange: (v: string) => void;
   onStep: () => void;
@@ -22,6 +26,8 @@ interface SimulationControlsProps {
 
 export function SimulationControls({
   status,
+  accepted,
+  errors,
   input,
   onInputChange,
   onStep,
@@ -57,6 +63,15 @@ export function SimulationControls({
       </ActionIcon>
       <Text size="sm">Speed</Text>
       <Slider value={speed} onChange={onSpeedChange} min={1} max={10} w={120} />
+      {accepted !== undefined && (
+        <Text size="sm" fw={700}>{accepted ? "Accepted" : "Rejected"}</Text>
+      )}
+      {errors.length > 0 && (
+        <Text size="sm" c="red" title={errors.join("\n")}>
+          {errors[0]}
+          {errors.length > 1 && ` (+${errors.length - 1} more)`}
+        </Text>
+      )}
     </Group>
   );
 }

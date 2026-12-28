@@ -11,12 +11,8 @@ import type {
 } from "../types/automaton";
 import { BLANK_SYMBOL } from "../types/automaton";
 
-export type Status = "idle" | "running" | "paused" | "done";
-
 export interface AutomatonStore {
-  status: Status;
   speed: number;
-  currentState?: string;
   startState?: string;
   states: AutomatonState[];
   transitions: AutomatonTransition[];
@@ -30,8 +26,6 @@ export interface AutomatonStore {
   moveState: (id: string, position: { x: number; y: number }) => void;
   toggleAccept: (id: string) => void;
   renameState: (oldId: string, newId: string) => void;
-  /** Without `fields` the user is asked via prompt() (graph drag-to-connect); with
-   *  `fields` the transition is created exactly as given (table's "new transition" row). */
   addTransition: (
     source: string,
     target: string,
@@ -49,10 +43,6 @@ export interface AutomatonStore {
   setTapeContent: (tapeIndex: number, value: string) => void;
   setInput: (value: string) => void;
   setSpeed: (speed: number) => void;
-  step: () => void;
-  play: () => void;
-  pause: () => void;
-  reset: () => void;
 }
 
 function resized<T>(arr: T[] | undefined, n: number, fill: T): T[] {
@@ -62,16 +52,12 @@ function resized<T>(arr: T[] | undefined, n: number, fill: T): T[] {
 }
 
 export function createAutomatonStore(name: string, initialTapeCount: number) {
-  let timer: ReturnType<typeof setInterval> | null = null;
-
   const useStore = create<AutomatonStore>()(
     devtools(
       persist(
         temporal(
           (set, get) => ({
-            status: "idle",
             speed: 5,
-            currentState: undefined,
             startState: undefined,
             states: [],
             transitions: [],
@@ -186,6 +172,11 @@ export function createAutomatonStore(name: string, initialTapeCount: number) {
                 states: graph.states,
                 transitions: graph.transitions,
                 startState: graph.startState,
+                // keeps new ids from colliding with loaded ones
+                transitionCounter: graph.transitions.reduce(
+                  (max, t) => Math.max(max, Number(t.id.slice(1)) + 1 || 0),
+                  0,
+                ),
               }),
 
             setStartState: (id) => set({ startState: id }),
@@ -217,34 +208,6 @@ export function createAutomatonStore(name: string, initialTapeCount: number) {
             setInput: (value) => set({ input: value }),
             setSpeed: (speed) => set({ speed }),
 
-            step: () => {
-              // TODO
-              // Pull next value from generator; update currentState/tapes/heads
-            },
-
-            play: () => {
-              if (timer) clearInterval(timer);
-              set({ status: "running" });
-              timer = setInterval(() => get().step(), 1000 / get().speed);
-            },
-
-            pause: () => {
-              set({ status: "paused" });
-              if (timer) clearInterval(timer);
-            },
-
-            reset: () => {
-              const { tapeCount, input } = get();
-              if (timer) clearInterval(timer);
-              set({
-                status: "idle",
-                currentState: undefined,
-                tapes: Array.from({ length: tapeCount }, (_, i) =>
-                  i === 0 ? input.split("") : [],
-                ),
-                heads: Array(tapeCount).fill(0),
-              });
-            },
           }),
           {
             partialize: (s) => ({

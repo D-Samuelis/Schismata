@@ -3,6 +3,7 @@
 import type { PanelId } from "../../config/workspaceLayout";
 import type { EditMode } from "../../types/automaton";
 import { useWorkspace, PanelShell } from "../../context/WorkspaceContext";
+import { useSimulationStore } from "../../simulation/simulationStore";
 import { AutomatonGraph } from "../AutomatonGraph/AutomatonGraph";
 import { EditorToolbar } from "../EditorToolbar/EditorToolbar";
 import { FormalDefinition } from "../FormalDefinition/FormalDefinition";
@@ -21,13 +22,14 @@ const MODE_HINT: Record<EditMode, string> = {
 
 function GraphPanel() {
   const { sim, editMode, setEditMode, graphRef, setMenu } = useWorkspace();
+  const frame = useSimulationStore((s) => s.frames[s.index]);
   return (
     <div className="relative h-full w-full">
       <AutomatonGraph
         ref={graphRef}
         states={sim.states}
         transitions={sim.transitions}
-        activeState={sim.currentState}
+        frame={frame}
         startState={sim.startState}
         editMode={editMode}
         onAddState={sim.addState}
@@ -48,11 +50,10 @@ function GraphPanel() {
 }
 
 function TapePanel() {
-  // Demo tape for now. To go back to the live tape:
   //   import { TapeView } from "../TapeView/TapeView";
   //   const { sim } = useWorkspace();
   //   <TapeView tapes={sim.tapes} heads={sim.heads}
-  //             editable={sim.status === "idle"} onEditTape={sim.setTapeContent} />
+  //             editable onEditTape={sim.setTapeContent} />
   return (
     <PanelShell>
       <TapeViewDemo />

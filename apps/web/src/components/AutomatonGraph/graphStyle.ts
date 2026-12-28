@@ -56,6 +56,8 @@ export function buildGraphStyle(c: ThemeColors): cytoscape.StylesheetJson {
         "underlay-opacity": 0.3,
       },
     },
+    { selector: "node.accepted", style: { "background-color": c.success, "underlay-color": c.success, "underlay-opacity": 0.3 } },
+    { selector: "node.rejected", style: { "background-color": c.mutedForeground, "underlay-color": c.mutedForeground, "underlay-opacity": 0.3 } },
     {
       selector: "node:selected",
       style: {
@@ -85,6 +87,7 @@ export function buildGraphStyle(c: ThemeColors): cytoscape.StylesheetJson {
         "text-background-shape": "roundrectangle",
       },
     },
+    { selector: "edge.taken", style: { width: 3, "line-color": c.warning, "target-arrow-color": c.warning } },
     {
       selector: "edge:selected",
       style: {

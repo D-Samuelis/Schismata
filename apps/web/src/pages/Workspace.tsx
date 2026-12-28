@@ -29,6 +29,7 @@ import { WorkspaceToolbar } from "../components/WorkspaceToolbar/WorkspaceToolba
 import { PANEL_COMPONENTS } from "../components/WorkspacePanels/WorkspacePanels";
 import { WorkspaceContext } from "../context/WorkspaceContext";
 import { useDfaStore, useNfaStore, useTmStore } from "../store/stores";
+import { useSimulation } from "../simulation/useSimulation";
 import { useAutomatonTemporal } from "../hooks/useAutomatonTemporal";
 import { useSashDoubleClick } from "../hooks/useSashDoubleClick";
 import { useWorkspaceCommands } from "../commands/useWorkspaceCommands";
@@ -39,8 +40,6 @@ const schismataDockTheme: DockviewTheme = {
   className: "dockview-theme-dark dockview-theme-schismata",
 };
 
-// Subscribing to an inactive mode's store would re-render Workspace on every
-// keystroke in a page the user isn't looking at; INERT short-circuits that.
 const INERT = {} as AutomatonStore;
 const activeSelector = (s: AutomatonStore) => s;
 const inertSelector = () => INERT;
@@ -62,6 +61,8 @@ export default function Workspace() {
         : useTmStore;
   const { undo, redo, canUndo, canRedo } = useAutomatonTemporal(activeStore);
 
+  const player = useSimulation(modeId, sim);
+
   const graphRef = useRef<AutomatonGraphHandle>(null);
   const [editMode, setEditMode] = useState<EditMode>("select");
   const [menu, setMenu] = useState<{
@@ -81,8 +82,6 @@ export default function Workspace() {
   const dockHostRef = useRef<HTMLDivElement>(null);
   useSashDoubleClick(dockHostRef, apiRef);
 
-  // The run bar lives in AppLayout. Looking it up during render returns null on
-  // the first pass (the parent's DOM isn't committed yet), so resolve it in an effect.
   const [footerPortal, setFooterPortal] = useState<HTMLElement | null>(null);
   useEffect(() => {
     setFooterPortal(document.getElementById("footer-portal"));
@@ -147,10 +146,10 @@ export default function Workspace() {
     navigate("/dfa");
   };
 
-  // Feeds the menu bar and keyboard shortcuts.
   useWorkspaceCommands({
     modeId,
     sim,
+    player,
     editMode,
     setEditMode,
     canUndo,
@@ -226,15 +225,17 @@ export default function Workspace() {
         {footerPortal &&
           createPortal(
             <SimulationControls
-              status={sim.status}
+              status={player.status}
+              accepted={player.accepted}
+              errors={player.errors}
               input={sim.input}
               onInputChange={sim.setInput}
-              onStep={sim.step}
-              onPlay={sim.play}
-              onPause={sim.pause}
-              onReset={sim.reset}
+              onStep={player.step}
+              onPlay={player.play}
+              onPause={player.pause}
+              onReset={player.reset}
               speed={sim.speed}
-              onSpeedChange={sim.setSpeed}
+              onSpeedChange={player.setSpeed}
             />,
             footerPortal,
           )}

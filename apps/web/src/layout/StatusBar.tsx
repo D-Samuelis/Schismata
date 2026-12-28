@@ -1,6 +1,7 @@
 // apps/web/src/layout/StatusBar.tsx
 
 import { AUTOMATON_MODES } from "../config/automatonModes";
+import { statusOf, useSimulationStore } from "../simulation/simulationStore";
 import { useDfaStore, useNfaStore, useTmStore } from "../store/stores";
 import { useActiveTheme } from "../theme/themeStore";
 import { ThemeMenu } from "../components/ui/ThemeMenu";
@@ -12,18 +13,16 @@ const STATUS_TEXT = {
   done: "Finished",
 } as const;
 
-// Primitive selectors only, so each store re-renders the bar only when one of
-// these three values actually changes.
 function useCounts(store: typeof useDfaStore) {
   const states = store((s) => s.states.length);
   const transitions = store((s) => s.transitions.length);
-  const status = store((s) => s.status);
-  return { states, transitions, status };
+  return { states, transitions };
 }
 
 const ITEM = "flex items-center px-2.5 transition-colors";
 
 export function StatusBar({ mode }: { mode: string }) {
+  const status = useSimulationStore(statusOf);
   const dfa = useCounts(useDfaStore);
   const nfa = useCounts(useNfaStore);
   const tm = useCounts(useTmStore);
@@ -40,7 +39,7 @@ export function StatusBar({ mode }: { mode: string }) {
         <span className={ITEM}>Transitions: {c.transitions}</span>
       </div>
       <div className="flex items-stretch">
-        <span className={ITEM}>{STATUS_TEXT[c.status]}</span>
+        <span className={ITEM}>{STATUS_TEXT[status]}</span>
         <ThemeMenu position="top-end">
           <button
             type="button"

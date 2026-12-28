@@ -6,6 +6,8 @@ import cytoscape, { type Core, type EventObject } from "cytoscape";
 import edgehandles from "cytoscape-edgehandles";
 import { useActiveTheme } from "../../theme/themeStore";
 import { buildGraphStyle } from "./graphStyle";
+import type { Frame } from "../../simulation/frames";
+import { toSymbol } from "../../simulation/toCore";
 import { nextStateId } from "../../utils/stateIds";
 import type {
   AutomatonState,
@@ -24,7 +26,7 @@ cytoscape.use(edgehandles);
 interface AutomatonGraphProps {
   states: AutomatonState[];
   transitions: AutomatonTransition[];
-  activeState?: string;
+  frame?: Frame;
   startState?: string;
   editMode: EditMode;
   onAddState: (id: string, position: { x: number; y: number }) => void;
@@ -60,7 +62,7 @@ export const AutomatonGraph = forwardRef<
   {
     states,
     transitions,
-    activeState,
+    frame,
     startState,
     editMode,
     onAddState,
@@ -223,12 +225,22 @@ export const AutomatonGraph = forwardRef<
     );
   }, [states, transitions, startState]);
 
+  // highlight the current simulation frame (re-applied after the graph is rebuilt)
   useEffect(() => {
     const cy = cyRef.current;
     if (!cy) return;
-    cy.nodes().removeClass("active");
-    if (activeState) cy.getElementById(activeState).addClass("active");
-  }, [activeState]);
+    cy.elements().removeClass("active accepted rejected taken");
+    if (!frame) return;
+    const result =
+      frame.accepted === undefined ? "active" : frame.accepted ? "accepted" : "rejected";
+    frame.states.forEach((id) => cy.getElementById(id).addClass(result));
+    for (const t of transitions) {
+      const taken = frame.moves.some(
+        (m) => m.from === t.source && m.to === t.target && m.symbol === toSymbol(t.reads[0] ?? ""),
+      );
+      if (taken) cy.getElementById(t.id).addClass("taken");
+    }
+  }, [frame, states, transitions, startState]);
 
   return <div ref={containerRef} className="sc-graph absolute inset-0" />;
 });
