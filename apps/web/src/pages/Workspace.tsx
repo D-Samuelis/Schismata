@@ -1,9 +1,8 @@
 // apps/web/src/pages/Workspace.tsx
 
-import { createPortal } from "react-dom";
-import { useEffect, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
-import { Collapse } from "@mantine/core";
+import { useRef, useState } from "react";
+import { useParams } from "react-router-dom";
+import { Modal } from "@mantine/core";
 import {
   DockviewReact,
   type DockviewReadyEvent,
@@ -24,7 +23,6 @@ import type { EditMode, ModeId } from "../types/automaton";
 import type { AutomatonGraphHandle } from "../components/AutomatonGraph/AutomatonGraph";
 import { StateContextMenu } from "../components/AutomatonGraph/StateContextMenu";
 import { RegexEditor } from "../components/RegexEditor/RegexEditor";
-import { SimulationControls } from "../components/SimulationControls/SimulationControls";
 import { WorkspaceToolbar } from "../components/WorkspaceToolbar/WorkspaceToolbar";
 import { PANEL_COMPONENTS } from "../components/WorkspacePanels/WorkspacePanels";
 import { WorkspaceContext } from "../context/WorkspaceContext";
@@ -40,6 +38,8 @@ const schismataDockTheme: DockviewTheme = {
   className: "dockview-theme-dark dockview-theme-schismata",
 };
 
+// Subscribing to an inactive mode's store would re-render Workspace on every
+// keystroke in a page the user isn't looking at; INERT short-circuits that.
 const INERT = {} as AutomatonStore;
 const activeSelector = (s: AutomatonStore) => s;
 const inertSelector = () => INERT;
@@ -47,7 +47,6 @@ const inertSelector = () => INERT;
 export default function Workspace() {
   const { mode = "dfa" } = useParams<{ mode: ModeId }>();
   const modeId = mode as ModeId;
-  const navigate = useNavigate();
 
   const dfa = useDfaStore(modeId === "dfa" ? activeSelector : inertSelector);
   const nfa = useNfaStore(modeId === "nfa" ? activeSelector : inertSelector);
@@ -81,11 +80,6 @@ export default function Workspace() {
 
   const dockHostRef = useRef<HTMLDivElement>(null);
   useSashDoubleClick(dockHostRef, apiRef);
-
-  const [footerPortal, setFooterPortal] = useState<HTMLElement | null>(null);
-  useEffect(() => {
-    setFooterPortal(document.getElementById("footer-portal"));
-  }, []);
 
   const handleDockviewReady = (event: DockviewReadyEvent) => {
     const api = event.api;
@@ -137,15 +131,7 @@ export default function Workspace() {
     // sim.loadGraph(result) — the panel and graph are already wired for it.
   };
 
-  const handleConvertToDfa = () => {
-    useDfaStore.getState().loadGraph({
-      states: nfa.states,
-      transitions: nfa.transitions,
-      startState: nfa.startState,
-    });
-    navigate("/dfa");
-  };
-
+  // Feeds the menu bar and keyboard shortcuts.
   useWorkspaceCommands({
     modeId,
     sim,
@@ -165,7 +151,7 @@ export default function Workspace() {
 
   return (
     <WorkspaceContext.Provider
-      value={{ modeId, sim, editMode, setEditMode, graphRef, setMenu }}
+      value={{ modeId, sim, player, editMode, setEditMode, graphRef, setMenu }}
     >
       <div className="flex h-full min-h-0 flex-col">
         <WorkspaceToolbar
@@ -174,21 +160,18 @@ export default function Workspace() {
           canRedo={canRedo}
           onUndo={undo}
           onRedo={redo}
-          regexOpen={regexOpen}
-          onToggleRegex={() => setRegexOpen((v) => !v)}
-          onConvertToDfa={handleConvertToDfa}
           tapeCount={sim.tapeCount}
           onTapeCountChange={sim.setTapeCount}
         />
 
         {modeId === "nfa" && (
-          <Collapse expanded={regexOpen}>
+          <Modal opened={regexOpen} onClose={() => setRegexOpen(false)} title="Generate from regular expression" centered>
             <RegexEditor
               pattern={regexPattern}
               onPatternChange={setRegexPattern}
               onGenerate={handleGenerateFromRegex}
             />
-          </Collapse>
+          </Modal>
         )}
 
         <div className="workspace-dockview" ref={dockHostRef}>
@@ -222,23 +205,6 @@ export default function Workspace() {
           />
         )}
 
-        {footerPortal &&
-          createPortal(
-            <SimulationControls
-              status={player.status}
-              accepted={player.accepted}
-              errors={player.errors}
-              input={sim.input}
-              onInputChange={sim.setInput}
-              onStep={player.step}
-              onPlay={player.play}
-              onPause={player.pause}
-              onReset={player.reset}
-              speed={sim.speed}
-              onSpeedChange={player.setSpeed}
-            />,
-            footerPortal,
-          )}
       </div>
     </WorkspaceContext.Provider>
   );

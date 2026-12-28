@@ -4,9 +4,11 @@ import type { PanelId } from "../../config/workspaceLayout";
 import type { EditMode } from "../../types/automaton";
 import { useWorkspace, PanelShell } from "../../context/WorkspaceContext";
 import { useSimulationStore } from "../../simulation/simulationStore";
+import { SimulationPlayer } from "../SimulationControls/SimulationPlayer";
 import { AutomatonGraph } from "../AutomatonGraph/AutomatonGraph";
 import { EditorToolbar } from "../EditorToolbar/EditorToolbar";
 import { FormalDefinition } from "../FormalDefinition/FormalDefinition";
+import { DeltaTable } from "../TransitionTable/DeltaTable";
 import { TransitionTable } from "../TransitionTable/TransitionTable";
 import { StatesTable } from "../StatesTable/StatesTable";
 import { TapeViewDemo } from "../TapeView/TapeViewDemo";
@@ -42,14 +44,16 @@ function GraphPanel() {
       <div className="absolute left-3 top-3 z-10">
         <EditorToolbar mode={editMode} onModeChange={setEditMode} />
       </div>
-      <div className="pointer-events-none absolute bottom-2 left-3 right-3 z-10 text-xs text-[var(--sc-muted-foreground)]">
+      <div className="pointer-events-none absolute right-3 top-3 z-10 max-w-[50%] text-right text-xs text-[var(--sc-muted-foreground)]">
         {MODE_HINT[editMode]}
       </div>
+      <SimulationPlayer />
     </div>
   );
 }
 
 function TapePanel() {
+  // Demo tape for now. To go back to the live tape:
   //   import { TapeView } from "../TapeView/TapeView";
   //   const { sim } = useWorkspace();
   //   <TapeView tapes={sim.tapes} heads={sim.heads}
@@ -71,13 +75,21 @@ function FormalDefinitionPanel() {
         states={sim.states}
         transitions={sim.transitions}
         startState={sim.startState}
+        alphabet={sim.alphabet}
+        onApply={sim.loadGraph}
       />
     </PanelShell>
   );
 }
 
-function StatesPanel() {
-  const { sim } = useWorkspace();
+function TransitionTablePanel() {
+  const { modeId, sim } = useWorkspace();
+  if (modeId !== "tm")
+    return (
+      <PanelShell>
+        <DeltaTable sim={sim} nondeterministic={modeId === "nfa"} />
+      </PanelShell>
+    );
   return (
     <PanelShell>
       <StatesTable
@@ -89,14 +101,6 @@ function StatesPanel() {
         onSetStart={sim.setStartState}
         onToggleAccept={sim.toggleAccept}
       />
-    </PanelShell>
-  );
-}
-
-function TransitionTablePanel() {
-  const { modeId, sim } = useWorkspace();
-  return (
-    <PanelShell>
       <TransitionTable
         modeId={modeId}
         tapeCount={sim.tapeCount}
@@ -113,7 +117,6 @@ function TransitionTablePanel() {
 export const PANEL_COMPONENTS: Record<PanelId, React.FC> = {
   graph: GraphPanel,
   tape: TapePanel,
-  states: StatesPanel,
   formalDefinition: FormalDefinitionPanel,
   transitionTable: TransitionTablePanel,
 };

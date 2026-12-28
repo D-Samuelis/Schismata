@@ -16,6 +16,8 @@ export interface AutomatonStore {
   startState?: string;
   states: AutomatonState[];
   transitions: AutomatonTransition[];
+  /** Symbols declared in the definition, used or not. */
+  alphabet: string[];
   tapeCount: number;
   tapes: string[][];
   heads: number[];
@@ -26,6 +28,8 @@ export interface AutomatonStore {
   moveState: (id: string, position: { x: number; y: number }) => void;
   toggleAccept: (id: string) => void;
   renameState: (oldId: string, newId: string) => void;
+  /** Without `fields` the user is asked via prompt() (graph drag-to-connect); with
+   *  `fields` the transition is created exactly as given (table's "new transition" row). */
   addTransition: (
     source: string,
     target: string,
@@ -37,6 +41,7 @@ export interface AutomatonStore {
     states: AutomatonState[];
     transitions: AutomatonTransition[];
     startState?: string;
+    alphabet?: string[];
   }) => void;
   setStartState: (id?: string) => void;
   setTapeCount: (n: number) => void;
@@ -44,6 +49,9 @@ export interface AutomatonStore {
   setInput: (value: string) => void;
   setSpeed: (speed: number) => void;
 }
+
+// Finite automata only: typing "eps" (or "epsilon") gives ε.
+const toRead = (r: string) => (/^(eps|epsilon)$/i.test(r.trim()) ? "ε" : r);
 
 function resized<T>(arr: T[] | undefined, n: number, fill: T): T[] {
   const base = arr ?? [];
@@ -61,6 +69,7 @@ export function createAutomatonStore(name: string, initialTapeCount: number) {
             startState: undefined,
             states: [],
             transitions: [],
+            alphabet: [],
             tapeCount: initialTapeCount,
             tapes: Array.from({ length: initialTapeCount }, () => []),
             heads: Array(initialTapeCount).fill(0),
@@ -106,18 +115,18 @@ export function createAutomatonStore(name: string, initialTapeCount: number) {
                 set((s) => ({
                   transitions: [
                     ...s.transitions,
-                    { id, source, target, ...fields },
+                    { id, source, target, ...fields, reads: tapeCount ? fields.reads : fields.reads.map(toRead) },
                   ],
                   transitionCounter: s.transitionCounter + 1,
                 }));
                 return;
               }
               if (tapeCount === 0) {
-                const symbol = window.prompt("Transition symbol:", "a") ?? "a";
+                const symbol = window.prompt('Transition symbol (type "eps" for ε):', "a") ?? "a";
                 set((s) => ({
                   transitions: [
                     ...s.transitions,
-                    { id, source, target, reads: [symbol] },
+                    { id, source, target, reads: [toRead(symbol)] },
                   ],
                   transitionCounter: s.transitionCounter + 1,
                 }));
@@ -154,7 +163,9 @@ export function createAutomatonStore(name: string, initialTapeCount: number) {
             updateTransition: (id, patch) =>
               set((s) => ({
                 transitions: s.transitions.map((t) =>
-                  t.id === id ? { ...t, ...patch } : t,
+                  t.id !== id
+                    ? t
+                    : { ...t, ...patch, ...(patch.reads && !s.tapeCount && { reads: patch.reads.map(toRead) }) },
                 ),
               })),
 
@@ -172,6 +183,7 @@ export function createAutomatonStore(name: string, initialTapeCount: number) {
                 states: graph.states,
                 transitions: graph.transitions,
                 startState: graph.startState,
+                alphabet: graph.alphabet ?? [],
                 // keeps new ids from colliding with loaded ones
                 transitionCounter: graph.transitions.reduce(
                   (max, t) => Math.max(max, Number(t.id.slice(1)) + 1 || 0),
@@ -214,6 +226,7 @@ export function createAutomatonStore(name: string, initialTapeCount: number) {
               states: s.states,
               transitions: s.transitions,
               startState: s.startState,
+              alphabet: s.alphabet,
               tapeCount: s.tapeCount,
             }),
             equality: shallow,
@@ -227,6 +240,7 @@ export function createAutomatonStore(name: string, initialTapeCount: number) {
             states: s.states,
             transitions: s.transitions,
             startState: s.startState,
+            alphabet: s.alphabet,
             tapeCount: s.tapeCount,
             input: s.input,
             speed: s.speed,

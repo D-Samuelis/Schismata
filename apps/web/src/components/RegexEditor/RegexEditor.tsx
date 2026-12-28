@@ -2,10 +2,8 @@
 
 import { useState } from "react";
 import {
-  Paper,
   Stack,
   TextInput,
-  Title,
   Text,
   Group,
   Button,
@@ -26,10 +24,7 @@ export function RegexEditor({
   const [error, setError] = useState<string | null>(null);
 
   return (
-    <Paper withBorder p="md">
-      <Title order={5} mb="sm">
-        Generate NFA from Regular Expression
-      </Title>
+    <>
       <Stack gap={8}>
         <Group align="flex-start" wrap="nowrap">
           <TextInput
@@ -56,6 +51,6 @@ export function RegexEditor({
           it into the graph below, where you can keep editing it directly.
         </Text>
       </Stack>
-    </Paper>
+    </>
   );
 }

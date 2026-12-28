@@ -13,6 +13,8 @@ const STATUS_TEXT = {
   done: "Finished",
 } as const;
 
+// Primitive selectors only, so each store re-renders the bar only when one of
+// these three values actually changes.
 function useCounts(store: typeof useDfaStore) {
   const states = store((s) => s.states.length);
   const transitions = store((s) => s.transitions.length);

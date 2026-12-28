@@ -7,15 +7,13 @@ export type PanelId =
   | "graph"
   | "tape"
   | "formalDefinition"
-  | "transitionTable"
-  | "states";
+  | "transitionTable";
 
 export const PANEL_TITLES: Record<PanelId, string> = {
   graph: "Graph",
   tape: "Tape",
   formalDefinition: "Formal Definition",
   transitionTable: "Transitions",
-  states: "States",
 };
 
 interface DefaultPanelSpec {
@@ -34,38 +32,19 @@ export const DEFAULT_LAYOUTS: Record<ModeId, DefaultPanelSpec[]> = {
     // Right column, top.
     { id: "formalDefinition", relativeTo: "graph", direction: "right" },
     // Right column, bottom: splits the right column vertically.
-    {
-      id: "transitionTable",
-      relativeTo: "formalDefinition",
-      direction: "below",
-      initialHeight: 320,
-    },
-    // Splits the bottom cell horizontally: transitions | states, half each.
-    { id: "states", relativeTo: "transitionTable", direction: "right" },
+    { id: "transitionTable", relativeTo: "formalDefinition", direction: "within" },
   ],
 
   nfa: [
     { id: "graph" },
     { id: "formalDefinition", relativeTo: "graph", direction: "right" },
-    {
-      id: "transitionTable",
-      relativeTo: "formalDefinition",
-      direction: "below",
-      initialHeight: 320,
-    },
-    { id: "states", relativeTo: "transitionTable", direction: "right" },
+    { id: "transitionTable", relativeTo: "formalDefinition", direction: "within" },
   ],
 
   tm: [
     { id: "graph" },
     { id: "formalDefinition", relativeTo: "graph", direction: "right" },
-    {
-      id: "transitionTable",
-      relativeTo: "formalDefinition",
-      direction: "below",
-      initialHeight: 320,
-    },
-    { id: "states", relativeTo: "transitionTable", direction: "right" },
+    { id: "transitionTable", relativeTo: "formalDefinition", direction: "within" },
     // Added last on purpose: it splits only the graph's cell, so the right
     // column keeps its full height and the tape sits under the graph.
     { id: "tape", relativeTo: "graph", direction: "below", initialHeight: 320 },
@@ -77,7 +56,7 @@ export function defaultPanels(modeId: ModeId): PanelId[] {
 }
 
 function layoutStorageKey(modeId: ModeId) {
-  return `schismata-layout-${modeId}`;
+  return `schismata-layout-v2-${modeId}`;
 }
 
 // Independent of the Zustand stores' own persist middleware — this is dockview's
@@ -115,6 +94,8 @@ export function buildDefaultLayout(api: DockviewApi, modeId: ModeId) {
         : undefined,
     });
   }
+
+  api.getPanel("formalDefinition")?.api.setActive();
 
   // Sizes have to be applied after every panel exists, or dockview has nothing
   // to split against yet.

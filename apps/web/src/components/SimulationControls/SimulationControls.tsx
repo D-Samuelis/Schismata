@@ -38,13 +38,13 @@ export function SimulationControls({
   onSpeedChange,
 }: SimulationControlsProps) {
   return (
-    <Group>
+    <Group gap="xs" justify="center" mt={4}>
       <TextInput
         placeholder={'e.g. "0110"'}
-        label="Input w ="
+        aria-label="Input word"
         value={input}
         onChange={(e) => onInputChange(e.currentTarget.value)}
-        w={200}
+        w={160}
       />
       <ActionIcon onClick={onStep} disabled={status === "running"}>
         <IconPlayerSkipForward />

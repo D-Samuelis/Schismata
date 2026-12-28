@@ -7,7 +7,7 @@ export interface Frame {
   states: string[];
   moves: Move[];
   position: number;
-  accepted?: boolean;
+  accepted?: boolean; // last frame only
 }
 
 export function dfaFrames(dfa: DFA, input: string): Frame[] {

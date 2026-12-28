@@ -12,6 +12,8 @@ const EDGE_FADE =
   "linear-gradient(to right, transparent, black 10%, black 90%, transparent)";
 
 interface TapeViewProps {
+  /** Row label; defaults to "Tape". */
+  label?: string;
   tapes: string[][];
   heads: number[];
   /** Current machine state, shown in the head's badge. */
@@ -27,6 +29,7 @@ interface TapeViewProps {
 }
 
 export function TapeView({
+  label = "Tape",
   tapes,
   heads,
   state,
@@ -52,7 +55,7 @@ export function TapeView({
         <Paper key={tapeIndex} withBorder p={6}>
           <div className="flex items-center gap-2">
             <Text size="xs" c="dimmed" w={50} style={{ flexShrink: 0 }}>
-              {tapes.length > 1 ? `Tape ${tapeIndex + 1}` : "Tape"}
+              {tapes.length > 1 ? `Tape ${tapeIndex + 1}` : label}
             </Text>
 
             <div

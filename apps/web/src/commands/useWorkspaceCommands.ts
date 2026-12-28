@@ -30,7 +30,6 @@ const PANEL_IDS: PanelId[] = [
   "tape",
   "formalDefinition",
   "transitionTable",
-  "states",
 ];
 
 function downloadJson(filename: string, data: unknown) {
@@ -46,9 +45,7 @@ function downloadJson(filename: string, data: unknown) {
 }
 
 /**
- * Registers workspace commands in the global command store. 
- * Commands are looked up by id in the menu bar, toolbar, and keyboard shortcut handler.
- * 
+ * Registers workspace commands in the global command store. Commands are looked up by id in the menu bar, toolbar, and keyboard shortcut handler.
  * @param ctx The current workspace state and actions.
  */
 export function useWorkspaceCommands(ctx: WorkspaceCommandContext): void {
@@ -122,6 +119,7 @@ export function useWorkspaceCommands(ctx: WorkspaceCommandContext): void {
                 states: data.states,
                 transitions: data.transitions,
                 startState: data.startState,
+                alphabet: data.alphabet,
               } as LoadArg);
             } catch {
               window.alert("That file is not a valid Schismata automaton.");
@@ -143,12 +141,14 @@ export function useWorkspaceCommands(ctx: WorkspaceCommandContext): void {
             states: sim.states,
             transitions: sim.transitions,
             startState: sim.startState,
+            alphabet: sim.alphabet,
           });
         },
       },
       {
         id: "file.convertToDfa",
         label: "Convert NFA to DFA",
+        // Mirrors the disabled toolbar button until @schismata/core.
         enabled: false,
         run: () => {},
       },
@@ -176,7 +176,7 @@ export function useWorkspaceCommands(ctx: WorkspaceCommandContext): void {
       ...PANEL_IDS.map(panel),
       {
         id: "view.regex",
-        label: "Regular Expression Panel",
+        label: "Generate from Regex…",
         enabled: modeId === "nfa",
         checked: regexOpen,
         run: () => L().toggleRegex(),

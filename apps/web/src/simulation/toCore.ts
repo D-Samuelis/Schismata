@@ -7,8 +7,10 @@ export interface Graph {
   states: AutomatonState[];
   transitions: AutomatonTransition[];
   startState?: string;
+  alphabet?: string[];
 }
 
+/** How ε is written in the editor. */
 export const EPSILON_LABEL = "ε";
 
 export const toSymbol = (read: string) =>
@@ -22,7 +24,7 @@ const result = <T>(automaton: T, errors: string[]): Result<T> =>
 export function toNfa(graph: Graph): Result<NFA> {
   if (!graph.startState) return { ok: false, errors: ["No start state is set."] };
   const transitions: NFA["transitions"] = new Map();
-  const alphabet = new Set<string>();
+  const alphabet = new Set<string>(graph.alphabet);
   const errors: string[] = [];
 
   for (const { source, target, reads } of graph.transitions) {

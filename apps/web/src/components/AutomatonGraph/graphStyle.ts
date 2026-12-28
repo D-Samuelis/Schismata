@@ -47,17 +47,9 @@ export function buildGraphStyle(c: ThemeColors): cytoscape.StylesheetJson {
         "border-opacity": 1,
       },
     },
-    {
-      // currently executing state
-      selector: "node.active",
-      style: {
-        "background-color": c.warning,
-        color: "#1b1b1b",
-        "underlay-opacity": 0.3,
-      },
-    },
-    { selector: "node.accepted", style: { "background-color": c.success, "underlay-color": c.success, "underlay-opacity": 0.3 } },
-    { selector: "node.rejected", style: { "background-color": c.mutedForeground, "underlay-color": c.mutedForeground, "underlay-opacity": 0.3 } },
+    { selector: "node.active", style: { "border-color": "#c084fc", "border-opacity": 1, "border-width": 4, "underlay-color": "#c084fc", "underlay-opacity": 0.35 } },
+    { selector: "node.accepted", style: { "border-color": "#10b981", "border-opacity": 1, "border-width": 4, "underlay-color": "#10b981", "underlay-opacity": 0.35 } },
+    { selector: "node.rejected", style: { "border-color": "#f43f5e", "border-opacity": 1, "border-width": 4, "underlay-color": "#f43f5e", "underlay-opacity": 0.35 } },
     {
       selector: "node:selected",
       style: {
@@ -87,7 +79,7 @@ export function buildGraphStyle(c: ThemeColors): cytoscape.StylesheetJson {
         "text-background-shape": "roundrectangle",
       },
     },
-    { selector: "edge.taken", style: { width: 3, "line-color": c.warning, "target-arrow-color": c.warning } },
+    { selector: "edge.taken", style: { width: 3, "line-color": "#fbbf24", "target-arrow-color": "#fbbf24" } },
     {
       selector: "edge:selected",
       style: {

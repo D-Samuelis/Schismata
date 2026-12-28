@@ -6,6 +6,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
+import type { useSimulation } from "../simulation/useSimulation";
 import type { EditMode, ModeId } from "../types/automaton";
 import type { AutomatonGraphHandle } from "../components/AutomatonGraph/AutomatonGraph";
 import type { AutomatonStore } from "../store/createAutomatonStore";
@@ -13,6 +14,7 @@ import type { AutomatonStore } from "../store/createAutomatonStore";
 export interface WorkspaceCtx {
   modeId: ModeId;
   sim: AutomatonStore;
+  player: ReturnType<typeof useSimulation>;
   editMode: EditMode;
   setEditMode: (m: EditMode) => void;
   graphRef: RefObject<AutomatonGraphHandle | null>;

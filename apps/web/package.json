@@ -18,6 +18,7 @@
     "cytoscape-dagre": "^4.0.1",
     "cytoscape-edgehandles": "^4.0.1",
     "dockview-react": "^8.3.1",
+    "katex": "0.16.22",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-router-dom": "^7.18.3",

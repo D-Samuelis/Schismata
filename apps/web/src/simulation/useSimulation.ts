@@ -15,12 +15,12 @@ export function useSimulation(type: ModeId, sim: AutomatonStore) {
   const run: Run = {
     type,
     input: sim.input,
-    graph: { states: sim.states, transitions: sim.transitions, startState: sim.startState },
+    graph: { states: sim.states, transitions: sim.transitions, startState: sim.startState, alphabet: sim.alphabet },
   };
 
   // A run is stale once the automaton or input changes. Moving a state does not count.
   const signature = JSON.stringify([
-    type, sim.input, sim.startState, sim.transitions,
+    type, sim.input, sim.startState, sim.transitions, sim.alphabet,
     sim.states.map((s) => [s.id, s.accept]),
   ]);
   useEffect(() => reset(), [signature, reset]);

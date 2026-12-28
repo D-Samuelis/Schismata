@@ -8,7 +8,7 @@ import { useThemeStore } from "../theme/themeStore";
 import { useCommandStore } from "../commands/commandStore";
 import { useGlobalShortcuts } from "../commands/shortcuts";
 import { MenuBar } from "./MenuBar";
-import { ActivityBar } from "./ActivityBar";
+import { Explorer } from "./Explorer";
 import { StatusBar } from "./StatusBar";
 import { HelpDialog, type HelpView } from "./HelpDialog";
 
@@ -38,6 +38,8 @@ export default function AppLayout() {
   const register = useCommandStore((s) => s.register);
   const unregister = useCommandStore((s) => s.unregister);
   const [help, setHelp] = useState<HelpView | null>(null);
+
+  const [explorerOpen, setExplorerOpen] = useState(true);
 
   useGlobalShortcuts();
 
@@ -81,9 +83,16 @@ export default function AppLayout() {
   return (
     <div className="flex h-full flex-col bg-[var(--sc-background)] text-[var(--sc-foreground)]">
       <header className="relative flex h-[30px] shrink-0 items-stretch bg-[var(--sc-title-bar)] text-[var(--sc-title-bar-foreground)]">
-        <div className="flex w-12 shrink-0 items-center justify-center">
+        <button
+          type="button"
+          aria-label="Toggle explorer"
+          title="Toggle explorer"
+          aria-pressed={explorerOpen}
+          onClick={() => setExplorerOpen((v) => !v)}
+          className="flex w-12 shrink-0 items-center justify-center hover:bg-[var(--sc-hover)]"
+        >
           <Logo />
-        </div>
+        </button>
         <MenuBar />
         <div className="pointer-events-none absolute inset-x-0 flex h-full items-center justify-center text-xs opacity-70">
           {modeLabel} — Schismata
@@ -91,15 +100,11 @@ export default function AppLayout() {
       </header>
 
       <div className="flex min-h-0 flex-1">
-        <ActivityBar mode={mode} />
+        {explorerOpen && <Explorer active={mode} />}
         <main className="flex min-w-0 flex-1 flex-col">
           <div className="min-h-0 flex-1">
             <Outlet key={mode} />
           </div>
-          <div
-            id="footer-portal"
-            className="shrink-0 border-t border-[var(--sc-border)] bg-[var(--sc-surface)] px-3 py-1.5 empty:hidden"
-          />
         </main>
       </div>
 
